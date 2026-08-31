@@ -163,6 +163,16 @@ Setting('FEATURE_FLAG_DISABLE_BROWSER_BARCODE_CAMERA_SCANNING', false); // Set t
 Setting('FEATURE_FLAG_AUTO_TORCH_ON_WITH_CAMERA', true); // Enables the torch automatically (if the device has one)
 
 
+// Image upload processing
+// Smartphone pictures are often multi-MB and 4000px+; when enabled, uploaded images
+// (product/recipe/user pictures) are resized/re-compressed at upload time to keep storage small
+Setting('FILES_IMAGE_UPLOAD_PROCESSING_ENABLED', true); // Master on/off switch; set to false to store uploads raw (previous behavior)
+Setting('FILES_IMAGE_UPLOAD_MAX_DIMENSION', 2000); // Max size of the long edge in px (best-fit, never upscales); larger images are downscaled
+Setting('FILES_IMAGE_UPLOAD_JPEG_QUALITY', 85); // JPEG quality (0-100) used when re-encoding resized JPEGs
+Setting('FILES_IMAGE_UPLOAD_PNG_COMPRESSION', 6); // PNG compression level (0-9) used when re-encoding resized PNGs
+Setting('FILES_IMAGE_UPLOAD_MAX_FILESIZE_MB', 15); // Hard cap on the raw uploaded image size (before decoding) to bound memory use for huge/corrupt files
+
+
 // Default user settings
 // These settings can be changed per user and via the UI,
 // below are the defaults which are used when the user has not changed the setting so far
