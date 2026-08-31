@@ -7,7 +7,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport"
-		content="width=device-width, initial-scale=1">
+		content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="robots"
 		content="noindex,nofollow">
 
@@ -770,6 +770,22 @@
 	@stack('pageScripts')
 	@stack('componentScripts')
 	<script src="{{ $U('/viewjs/' . $viewName . '.js?v=', true) }}{{ $version }}"></script>
+
+	<script>
+		// Register the service worker for installable-offline (app-shell caching) support.
+		// The "?v=" suffix busts both the browser's HTTP cache of this script and the
+		// worker's own versioned asset cache whenever a new Grocy release is deployed.
+		if ('serviceWorker' in navigator)
+		{
+			window.addEventListener('load', function()
+			{
+				navigator.serviceWorker.register('{{ $U('/sw.js?v=', true) }}{{ $version }}').catch(function(error)
+				{
+					console.warn('Grocy service worker registration failed:', error);
+				});
+			});
+		}
+	</script>
 
 	@if(file_exists(GROCY_DATAPATH . '/custom_js.html'))
 	@php include GROCY_DATAPATH . '/custom_js.html' @endphp
