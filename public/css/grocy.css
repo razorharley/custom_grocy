@@ -553,3 +553,65 @@ html {
 		margin-top: 8px;
 	}
 }
+
+/* ==========================================================================
+   Mobile / PWA polish (Feature 2)
+   Additive only - no markup or behavior changes. Enlarges easily-mis-tapped
+   navigation chrome on touch devices and adds safe-area insets for notched
+   phones when Grocy runs as an installed (standalone) PWA.
+   ========================================================================== */
+
+/* Larger touch targets on touch / coarse-pointer devices.
+   Dense table-row action buttons are intentionally left untouched so list row
+   height stays compact (see Feature 3 row density). */
+@media (pointer: coarse) {
+
+	.navbar-toggler {
+		min-width: 44px;
+		min-height: 44px;
+	}
+
+	/* Header dropdown toggles (user menu, view settings, settings, ...) */
+	#mainNav .navbar-collapse .navbar-nav > .nav-item.dropdown > .nav-link {
+		padding-top: 0.6rem;
+		padding-bottom: 0.6rem;
+	}
+
+	/* Dropdown menu entries */
+	.dropdown-menu .dropdown-item {
+		padding-top: 0.5rem;
+		padding-bottom: 0.5rem;
+	}
+
+	/* DataTables pagination and generic pagination controls */
+	.dataTables_paginate .paginate_button,
+	.pagination .page-link {
+		min-width: 44px;
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+}
+
+/* Safe-area insets for notched devices, only when installed as a standalone PWA.
+   Requires the "viewport-fit=cover" viewport meta (set in the layout); on
+   browsers without env() support these declarations are simply ignored. */
+@media (display-mode: standalone) {
+
+	#mainNav {
+		padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+		padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+		padding-top: env(safe-area-inset-top, 0px);
+	}
+
+	body.fixed-nav {
+		padding-top: calc(56px + env(safe-area-inset-top, 0px));
+	}
+
+	.content-wrapper {
+		padding-left: env(safe-area-inset-left, 0px);
+		padding-right: env(safe-area-inset-right, 0px);
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+	}
+}

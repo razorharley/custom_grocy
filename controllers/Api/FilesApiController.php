@@ -90,7 +90,18 @@ class FilesApiController extends BaseApiController
 
 			$fileName = $this->CheckFileName($args['fileName']);
 
-			$fileHandle = fopen(FilesService::GetInstance()->GetFilePath($args['group'], $fileName), 'xb');
+			// For image-only file groups, restrict uploads to known image extensions
+			if (FilesService::IsImageFileGroup($args['group']))
+			{
+				$fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+				if (!in_array($fileExtension, FilesService::ALLOWED_IMAGE_EXTENSIONS))
+				{
+					throw new \Exception('Invalid image file extension');
+				}
+			}
+
+			$filePath = FilesService::GetInstance()->GetFilePath($args['group'], $fileName);
+			$fileHandle = fopen($filePath, 'xb');
 			if ($fileHandle === false)
 			{
 				throw new \Exception("Error while creating file $fileName");
@@ -109,6 +120,23 @@ class FilesApiController extends BaseApiController
 			if (fclose($fileHandle) === false)
 			{
 				throw new \Exception("Error while closing file $fileName");
+			}
+
+			if (GROCY_FILES_IMAGE_UPLOAD_PROCESSING_ENABLED)
+			{
+				// For image groups, ensure the uploaded content is actually a valid image
+				if (FilesService::IsImageFileGroup($args['group']) && getimagesize($filePath) === false)
+				{
+					unlink($filePath);
+					throw new \Exception('The uploaded file is not a valid image');
+				}
+
+				// Drop any stale cached "__downscaledto" variants so re-used filenames never
+				// serve a thumbnail rendered from a previous image
+				FilesService::GetInstance()->DeleteDownscaledImages($args['group'], $fileName);
+
+				// Resize/re-compress the original in place (no-op for non-images and already-small images)
+				FilesService::GetInstance()->ProcessUploadedImage($filePath);
 			}
 
 			return $this->EmptyApiResponse($response);
